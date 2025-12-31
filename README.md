@@ -1,66 +1,59 @@
+
+---
+
 # Memtime Integration Task
 
-A React application for managing time entries with a hierarchical view of Clients, Projects, and Tasks.
+A production-ready React application demonstrating integration with the Memtime API, focusing on real-world concerns such as hierarchical data fetching, pagination, rate limiting, and error handling.
 
-## Tech Stack
+This project was implemented as a **front-end focused solution**, consuming an existing REST API and emphasizing **clean architecture, scalability, and user experience**.
 
-- **React 19** with TypeScript
-- **Vite** for fast development and building
-- **TailwindCSS** for styling
-- **React Query** for data fetching and caching
-- **Lucide React** for icons
+---
 
-## Features
+## ✨ Features
 
-### Task 1: Hierarchical Tree View
-- Displays Clients → Projects → Tasks in an expandable tree structure
-- Lazy-loads data on expand to minimize API calls
-- Error handling for nested queries with visual feedback
-- Accessible with proper ARIA attributes
+### 1. Hierarchical Tree View (Clients → Projects → Tasks)
 
-### Task 2: Time Entries List
-- Paginated list view of time entries
-- Displays: ID, Task ID, Comment, Start, End, Created At
-- Edit button to modify existing entries
-- Responsive table with overflow handling
+* Expandable tree structure with clear visual hierarchy
+* Lazy-loaded projects and tasks to minimize API calls
+* Inline loading and error states per tree level
+* Keyboard accessible and ARIA-compliant
 
-### Task 3: Create/Update Time Entry Form
-- Create new time entries with Task ID, Comment, Start/End times
-- Edit existing entries (click Edit in the list)
-- Client-side validation with clear error messages
-- Proper timezone handling for datetime-local inputs
-- Success/error feedback
+### 2. Time Entries Management
 
-## Rate Limiting & Backoff
+* Paginated list of authenticated user’s time entries
+* Displays: ID, Task ID, Comment, Start, End, Created At
+* Edit flow integrated directly from the list
+* Responsive table with overflow handling
 
-The API allows **15 requests per 60 seconds**. This app includes:
+### 3. Create / Update Time Entry
 
-- **Request queue**: Enforces the 15/60 limit locally with proper async tracking
-- **Automatic retry**: On 429, retries up to 3 times with exponential backoff
-- **Visual banner**: Shows countdown when rate limit is exceeded
-- **Smart caching**: React Query caches data to reduce redundant requests
+* Unified form for create and update actions
+* Client-side validation with meaningful error messages
+* ISO 8601 date handling with correct timezone conversion
+* Clear success and error feedback
 
-## Getting Started
+### 4. Rate Limiting & Resilience
 
-```bash
-# Install dependencies
-npm install
+The API allows **15 requests per 60 seconds**. The application proactively handles this with:
 
-# Configure environment variables
-cp .env.example .env
-# Then edit .env and set VITE_API_KEY
+* Local request queue to track in-flight requests
+* Automatic retry with exponential backoff on HTTP 429
+* Visual rate-limit banner with countdown feedback
+* React Query caching to reduce redundant requests
 
-# Start development server
-npm run dev
+---
 
-# Run linting
-npm run lint
+## 🧱 Tech Stack
 
-# Build for production
-npm run build
-```
+* **React 19 + TypeScript**
+* **Vite** – fast development and optimized builds
+* **Tailwind CSS** – utility-first styling
+* **@tanstack/react-query** – data fetching, caching, pagination
+* **Lucide React** – icons
 
-## Project Structure
+---
+
+🗂️ Project Structure
 
 ```
 src/
@@ -91,51 +84,93 @@ src/
 └── main.tsx                 # Entry point
 ```
 
-## Architecture Decisions
+---
 
-### 1. Separation of Concerns
-- **API layer**: Handles all HTTP communication, rate limiting, and error handling
-- **Components**: Pure UI with minimal logic
-- **Hooks**: Reusable stateful logic
-- **Context**: Global state management for cross-cutting concerns
-- **Utils**: Pure utility functions
+## 🧠 Architecture & Design Decisions
 
-### 2. Type Safety
-- Union types for entity status instead of generic strings
-- Base interfaces for common entity fields
-- Typed error class for API errors
-- Proper TypeScript strict mode compliance
+### Separation of Concerns
 
-### 3. Rate Limit Handling
-- Request queue properly tracks in-flight async requests
-- Exponential backoff on 429 responses
-- React context for UI feedback instead of global callbacks
-- Cleanup function to prevent memory leaks
+* **API layer**: handles HTTP, rate limiting, retries, and error normalization
+* **Components**: focused purely on UI rendering
+* **Hooks**: reusable stateful logic
+* **Context**: cross-cutting concerns (rate limit state)
+* **Utilities**: pure, side-effect-free helpers
 
-### 4. Error Handling
-- Component-level error UI states
-- Visual feedback for all error states
-- Nested query errors shown inline in tree view
-- Form validation with specific error messages
+### Type Safety
 
-### 5. Accessibility
-- Proper ARIA roles and labels
-- Keyboard navigation support
-- Screen reader friendly loading states
-- Tabs and tree hierarchy support keyboard interaction
+* Strict TypeScript configuration
+* Shared base interfaces for common fields
+* Typed API error class for predictable error handling
+* Union types for entity status fields
 
-### 6. Performance
-- Lazy loading for tree hierarchy
-- Query caching with appropriate stale times
-- Memoized computations where needed
-- Minimal re-renders with proper state management
+### Performance
 
-## API Configuration
+* Lazy loading for hierarchical data
+* Query caching with appropriate stale times
+* Memoization where necessary to reduce re-renders
 
-- **Base URL**: `https://interview-api.memtime-demo.deno.net/api/v1`
-- **API Key**: Set via `.env` (`VITE_API_KEY`). See `.env.example`
-- **Rate Limit**: 15 requests per 60 seconds
+### Accessibility
 
-## Author
+* ARIA roles for tree and tabular structures
+* Keyboard navigation support
+* Screen-reader friendly loading and error states
 
-Mina Sayed - Senior JavaScript Engineer Candidate
+---
+
+## ⚖️ Trade-offs & Assumptions
+
+* Projects and tasks are fetched **on demand** to avoid unnecessary API calls.
+* Client-side rate limiting is implemented to protect against accidental bursts.
+* Assumed `taskId` is known and valid when creating a time entry (based on API design).
+* Delete time entry UI was intentionally omitted to keep scope aligned with task requirements.
+* No global state library (Redux) was used, as Context + hooks sufficiently cover the required shared state.
+
+---
+
+## 🚀 Getting Started
+
+```bash
+# Install dependencies
+npm install
+
+# Configure environment variables
+cp .env.example .env
+# Set VITE_API_KEY in .env
+
+# Start development server
+npm run dev
+
+# Run linting
+npm run lint
+
+# Build for production
+npm run build
+```
+
+---
+
+## 🔌 API Configuration
+
+* **Base URL**: `https://interview-api.memtime-demo.deno.net/api/v1`
+* **Authentication**: Bearer token via `Authorization` header
+* **Rate Limit**: 15 requests / 60 seconds
+
+---
+
+## 👤 Author
+
+**Mina Sayed**
+Senior JavaScript Engineer Candidate
+
+---
+
+## 📝 Notes for Reviewers
+
+This implementation intentionally focuses on:
+
+* Real-world API constraints
+* Scalability and maintainability
+* Clear architectural boundaries
+* Code readability and interview discussion value
+
+I’m happy to walk through the solution, design decisions, and possible improvements during the interview.
